@@ -55,10 +55,37 @@ pub fn create(reg: &mut Registry, req: NewSchool) -> Result<CreatedSchool, AppEr
     Ok(created)
 }
 
+/// Adds a course the manager authored.
+///
+/// A course arrives `Draft` unless it already carries a full question set, and
+/// a draft can be neither enrolled in nor examined — so a half-finished course
+/// is inert rather than dangerous.
+pub fn create_course(
+    reg: &mut Registry,
+    school: crate::domain::ids::SchoolCode,
+    code: crate::domain::ids::CourseCode,
+    title: &str,
+    questions: Vec<crate::domain::question::Question>,
+) -> Result<crate::domain::course::CourseState, AppError> {
+    check(validation::course_title(title.trim()))?;
+
+    let s = reg.school_mut(school)?;
+    if s.courses.contains_key(&code) {
+        return Err(AppError::DuplicateCourse(code));
+    }
+
+    let course = crate::domain::course::Course::new(code.clone(), title.trim(), questions);
+    let state = course.state();
+    s.courses.insert(code, course);
+    Ok(state)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::domain::course::CourseState;
     use crate::domain::ids::CourseCode;
+    use crate::domain::question::{Question, QuestionKind};
 
     fn request() -> NewSchool {
         NewSchool {
@@ -178,6 +205,139 @@ mod tests {
             assert!(matches!(got, Err(AppError::Validation(_))));
         }
         assert_eq!(reg.count(), 0);
+    }
+
+    // ---- manager-authored courses ----
+
+    fn questions(n: usize) -> Vec<Question> {
+        (0..n)
+            .map(|i| {
+                Question::new(
+                    format!("Statement {i}?"),
+                    QuestionKind::TrueFalse { correct: true },
+                )
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_course_with_a_full_question_set_opens_immediately() {
+        let mut reg = Registry::seeded(1);
+        let s = create(&mut reg, request()).expect("valid").code;
+
+        let state = create_course(
+            &mut reg,
+            s,
+            CourseCode::new("GO").unwrap(),
+            "Go Basics",
+            questions(10),
+        )
+        .expect("valid course");
+
+        assert_eq!(state, CourseState::Open);
+        let course = reg
+            .school(s)
+            .unwrap()
+            .course(&CourseCode::new("GO").unwrap())
+            .unwrap();
+        assert_eq!(course.title, "Go Basics");
+        assert!(course.is_open());
+        assert!(course.teacher.is_none());
+        assert_eq!(course.grading.pass_mark(), 50, "it gets the default scale");
+    }
+
+    #[test]
+    fn a_short_course_arrives_as_a_draft() {
+        let mut reg = Registry::seeded(1);
+        let s = create(&mut reg, request()).expect("valid").code;
+
+        let state = create_course(
+            &mut reg,
+            s,
+            CourseCode::new("GO").unwrap(),
+            "Go Basics",
+            questions(3),
+        )
+        .expect("valid course");
+        assert_eq!(state, CourseState::Draft);
+        assert!(
+            !reg.school(s)
+                .unwrap()
+                .course(&CourseCode::new("GO").unwrap())
+                .unwrap()
+                .is_open()
+        );
+    }
+
+    #[test]
+    fn a_duplicate_course_code_is_refused() {
+        let mut reg = Registry::seeded(1);
+        let s = create(&mut reg, request()).expect("valid").code;
+        let rust = CourseCode::new("RUST").unwrap();
+
+        assert_eq!(
+            create_course(&mut reg, s, rust.clone(), "Something else", questions(10)),
+            Err(AppError::DuplicateCourse(rust.clone()))
+        );
+        assert_eq!(
+            reg.school(s).unwrap().course(&rust).unwrap().title,
+            "Rust Programming",
+            "the seeded course was left alone"
+        );
+    }
+
+    #[test]
+    fn a_bad_course_title_is_refused() {
+        let mut reg = Registry::seeded(1);
+        let s = create(&mut reg, request()).expect("valid").code;
+
+        assert!(matches!(
+            create_course(
+                &mut reg,
+                s,
+                CourseCode::new("GO").unwrap(),
+                "ab",
+                questions(10)
+            ),
+            Err(AppError::Validation(_))
+        ));
+        assert_eq!(reg.school(s).unwrap().courses.len(), 5);
+    }
+
+    #[test]
+    fn the_same_course_code_may_exist_at_two_schools() {
+        let mut reg = Registry::seeded(9);
+        let a = create(&mut reg, request()).expect("valid").code;
+        let b = create(&mut reg, request()).expect("valid").code;
+        let go = CourseCode::new("GO").unwrap();
+
+        create_course(&mut reg, a, go.clone(), "Go Basics", questions(10)).expect("valid");
+        create_course(&mut reg, b, go.clone(), "Go Advanced", questions(10)).expect("valid");
+
+        assert_eq!(
+            reg.school(a).unwrap().course(&go).unwrap().title,
+            "Go Basics"
+        );
+        assert_eq!(
+            reg.school(b).unwrap().course(&go).unwrap().title,
+            "Go Advanced"
+        );
+    }
+
+    #[test]
+    fn creating_a_course_at_an_unknown_school_is_refused() {
+        let mut reg = Registry::seeded(1);
+        let ghost = crate::domain::ids::SchoolCode::from_number(4242);
+        assert_eq!(
+            create_course(
+                &mut reg,
+                ghost,
+                CourseCode::new("GO").unwrap(),
+                "Go Basics",
+                questions(10)
+            ),
+            Err(AppError::SchoolNotFound(ghost))
+        );
     }
 
     #[test]
