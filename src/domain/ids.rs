@@ -80,7 +80,11 @@ macro_rules! numeric_id {
 
         impl fmt::Display for $name {
             fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-                write!(f, "{}-{:0width$}", $prefix, self.0, width = $width)
+                // Rendered first, then handed to `pad`, so that a width in the
+                // caller's format string ("{:<9}") is honoured. Writing
+                // straight to the formatter would silently drop it and leave
+                // every table column ragged.
+                f.pad(&format!("{}-{:0width$}", $prefix, self.0, width = $width))
             }
         }
 
@@ -148,7 +152,7 @@ impl CourseCode {
 
 impl fmt::Display for CourseCode {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(&self.0)
+        f.pad(&self.0)
     }
 }
 
@@ -175,6 +179,38 @@ mod tests {
     #[test]
     fn numbers_wider_than_the_pad_still_render() {
         assert_eq!(TeacherId::from_number(1234).to_string(), "TCH-1234");
+    }
+
+    /// Every listing in the program lays out columns with `{:<width}`. A
+    /// `Display` that writes straight to the formatter ignores that width and
+    /// leaves the tables ragged, so these types must go through `pad`.
+    #[test]
+    fn ids_honour_a_width_in_the_caller_s_format_string() {
+        assert_eq!(
+            format!("[{:<10}]", TeacherId::from_number(1)),
+            "[TCH-001   ]"
+        );
+        assert_eq!(
+            format!("[{:>10}]", StudentId::from_number(1)),
+            "[   STU-001]"
+        );
+        assert_eq!(
+            format!("[{:<10}]", SchoolCode::from_number(3069)),
+            "[WEB3-3069 ]"
+        );
+        assert_eq!(
+            format!("[{:<9}]", CourseCode::new("RUST").unwrap()),
+            "[RUST     ]"
+        );
+        assert_eq!(
+            format!("[{:<9}]", CourseCode::new("SOLIDITY").unwrap()),
+            "[SOLIDITY ]"
+        );
+        // A value wider than the field is never truncated.
+        assert_eq!(
+            format!("[{:<4}]", CourseCode::new("SOLIDITY").unwrap()),
+            "[SOLIDITY]"
+        );
     }
 
     #[test]
