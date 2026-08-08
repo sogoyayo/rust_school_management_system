@@ -4,3 +4,4 @@
 //! line, which is why the domain carries a 100% coverage target.
 
 pub mod ids;
+pub mod question;
