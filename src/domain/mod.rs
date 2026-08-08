@@ -1,0 +1,6 @@
+//! Pure types and rules. No I/O, no global state, no clock.
+//!
+//! Everything here is a plain value that can be constructed in a test in one
+//! line, which is why the domain carries a 100% coverage target.
+
+pub mod ids;

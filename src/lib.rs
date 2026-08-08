@@ -5,3 +5,5 @@
 //! rules, [`registry`] owns the state, [`domain`] owns the types. Dependencies
 //! point one way only, which is why every rule in the program can be tested
 //! without a terminal attached.
+
+pub mod domain;
