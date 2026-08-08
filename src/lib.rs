@@ -7,3 +7,4 @@
 //! without a terminal attached.
 
 pub mod domain;
+pub mod errors;
