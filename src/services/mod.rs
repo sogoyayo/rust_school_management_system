@@ -10,6 +10,7 @@
 
 pub mod assignment;
 pub mod enrollment;
+pub mod quiz;
 pub mod registration;
 pub mod school;
 
