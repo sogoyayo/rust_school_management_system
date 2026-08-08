@@ -6,6 +6,7 @@
 //! a test.
 
 pub mod input;
+pub mod render;
 
 use std::fmt::Display;
 use std::io::{BufRead, Write};
