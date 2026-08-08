@@ -9,6 +9,7 @@
 //! the bad path unreachable. A menu is a convenience; the service is the rule.
 
 pub mod assignment;
+pub mod enrollment;
 pub mod registration;
 pub mod school;
 
