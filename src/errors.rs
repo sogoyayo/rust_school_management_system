@@ -254,4 +254,133 @@ mod tests {
         assert!(msg.contains("WEB3-1111"), "{msg}");
         assert!(msg.contains("WEB3-2222"), "{msg}");
     }
+
+    fn course() -> CourseCode {
+        CourseCode::new("RUST").expect("valid code")
+    }
+
+    /// Every variant must render something a person can act on.
+    ///
+    /// An unrendered arm is the easiest thing in this file to leave broken —
+    /// it only ever runs on the unhappy path, which is exactly when the user
+    /// most needs to be told something useful.
+    #[test]
+    fn every_error_renders_a_useful_message() {
+        let teacher = TeacherId::from_number(1);
+        let student = StudentId::from_number(2);
+        let school = SchoolCode::from_number(1111);
+
+        let all = vec![
+            AppError::InputClosed,
+            AppError::TooManyRetries {
+                label: "name".into(),
+                limit: 100,
+            },
+            AppError::SchoolNotFound(school),
+            AppError::ManagerNotFound(ManagerId::from_number(1)),
+            AppError::TeacherNotFound(teacher),
+            AppError::StudentNotFound(student),
+            AppError::CourseNotFound(course()),
+            AppError::WrongSchool {
+                id: "TCH-001".into(),
+                belongs_to: school,
+                used_at: SchoolCode::from_number(2222),
+            },
+            AppError::CourseAlreadyAssigned {
+                course: course(),
+                teacher,
+            },
+            AppError::CourseNotAssigned(course()),
+            AppError::NotYourCourse {
+                teacher,
+                course: course(),
+            },
+            AppError::EnrollmentLimit { max: 2 },
+            AppError::AlreadyEnrolled(course()),
+            AppError::NotEnrolled {
+                student,
+                course: course(),
+            },
+            AppError::CourseNotOpen {
+                course: course(),
+                has: 4,
+                needs: 10,
+            },
+            AppError::NoAttempt {
+                student,
+                course: course(),
+            },
+            AppError::BelowPassMark {
+                score: 40,
+                required: 50,
+            },
+            AppError::NotGraduated {
+                student,
+                course: course(),
+            },
+            AppError::AlreadyGraduated {
+                student,
+                course: course(),
+            },
+            AppError::InvalidTemplate(TemplateError::TooFewBands { count: 1 }),
+            AppError::DuplicateCourse(course()),
+            AppError::WrongSchoolCode,
+            AppError::Validation("name must be 2-50 characters".into()),
+        ];
+
+        assert_eq!(
+            all.len(),
+            23,
+            "a variant was added without a rendering test"
+        );
+        for e in all {
+            let msg = e.to_string();
+            assert!(msg.len() > 8, "{e:?} rendered as {msg:?}");
+            assert!(!msg.contains('{'), "{e:?} left a format placeholder: {msg}");
+            assert_eq!(msg.trim(), msg, "{e:?} has stray whitespace");
+        }
+    }
+
+    #[test]
+    fn every_template_error_renders_a_useful_message() {
+        let all = vec![
+            TemplateError::TooFewBands { count: 1 },
+            TemplateError::InvertedBand {
+                letter: 'A',
+                min: 100,
+                max: 50,
+            },
+            TemplateError::DuplicateLetter('A'),
+            TemplateError::Gap {
+                after: 69,
+                before: 80,
+            },
+            TemplateError::Overlap {
+                upper: 'A',
+                lower: 'F',
+                at: 50,
+            },
+            TemplateError::MissingFloor { lowest: 10 },
+            TemplateError::MissingCeiling { highest: 90 },
+            TemplateError::PassMarkOutOfRange(101),
+            TemplateError::PassMarkOffBoundary {
+                pass_mark: 75,
+                band: 'A',
+            },
+        ];
+
+        assert_eq!(all.len(), 9, "a variant was added without a rendering test");
+        for e in all {
+            let msg = e.to_string();
+            assert!(msg.len() > 8, "{e:?} rendered as {msg:?}");
+            assert!(!msg.contains('{'), "{e:?} left a format placeholder: {msg}");
+        }
+    }
+
+    #[test]
+    fn app_error_is_a_standard_error() {
+        // So it composes with `?` and `Box<dyn Error>` in any caller.
+        let boxed: Box<dyn std::error::Error> = Box::new(AppError::InputClosed);
+        assert_eq!(boxed.to_string(), "input stream closed");
+    }
 }
