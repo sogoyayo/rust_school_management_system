@@ -134,7 +134,6 @@ pub enum AppError {
 
     InvalidTemplate(TemplateError),
     DuplicateCourse(CourseCode),
-    CourseAlreadyOpen(CourseCode),
     WrongSchoolCode,
     Validation(String),
 }
@@ -199,7 +198,6 @@ impl fmt::Display for AppError {
 
             Self::InvalidTemplate(e) => write!(f, "invalid grading template: {e}"),
             Self::DuplicateCourse(c) => write!(f, "this school already has a course {c}"),
-            Self::CourseAlreadyOpen(c) => write!(f, "{c} already has its full question set"),
             Self::WrongSchoolCode => write!(f, "that school code is not recognised"),
             Self::Validation(m) => write!(f, "{m}"),
         }
