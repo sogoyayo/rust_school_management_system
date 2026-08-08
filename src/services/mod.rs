@@ -8,6 +8,7 @@
 //! Each service re-checks its preconditions even when the CLI has already made
 //! the bad path unreachable. A menu is a convenience; the service is the rule.
 
+pub mod school;
 
 use crate::domain::ids::{CourseCode, SchoolCode, TeacherId};
 use crate::domain::people::Contact;
