@@ -86,11 +86,283 @@ const RUST: &[SeedQuestion] = &[
     },
 ];
 
-const CATALOGUE: &[SeedCourse] = &[SeedCourse {
-    code: "RUST",
-    title: "Rust Programming",
-    questions: RUST,
-}];
+const SOLIDITY: &[SeedQuestion] = &[
+    SeedQuestion {
+        prompt: "Which modifier marks a function that reads state but never modifies it?",
+        kind: SeedKind::Mc {
+            options: &["pure", "view", "payable", "external"],
+            correct: 1,
+        },
+    },
+    SeedQuestion {
+        prompt: "Solidity is a statically typed language.",
+        kind: SeedKind::Tf(true),
+    },
+    SeedQuestion {
+        prompt: "The smallest denomination of ether is called a ___",
+        kind: SeedKind::Gap(&["wei"]),
+    },
+    SeedQuestion {
+        prompt: "Which type holds an Ethereum account identifier?",
+        kind: SeedKind::Mc {
+            options: &["bytes32", "address", "uint256", "string"],
+            correct: 1,
+        },
+    },
+    SeedQuestion {
+        prompt: "A constructor runs once at deployment, not on every call.",
+        kind: SeedKind::Tf(true),
+    },
+    SeedQuestion {
+        prompt: "The keyword that defines a custom grouped data type is ___",
+        kind: SeedKind::Gap(&["struct"]),
+    },
+    SeedQuestion {
+        prompt: "Which visibility allows calls only from inside the same contract?",
+        kind: SeedKind::Mc {
+            options: &["public", "private", "external", "internal"],
+            correct: 1,
+        },
+    },
+    SeedQuestion {
+        prompt: "A mapping can be iterated over directly in Solidity.",
+        kind: SeedKind::Tf(false),
+    },
+    SeedQuestion {
+        prompt: "The statement that reverts a transaction when a condition fails is ___",
+        kind: SeedKind::Gap(&["require"]),
+    },
+    SeedQuestion {
+        prompt: "Which global holds the address that called the current function?",
+        kind: SeedKind::Mc {
+            options: &["msg.sender", "tx.origin", "block.coinbase", "address(this)"],
+            correct: 0,
+        },
+    },
+];
+
+const WEB3: &[SeedQuestion] = &[
+    SeedQuestion {
+        prompt: "Which field in a block links it to the one before it?",
+        kind: SeedKind::Mc {
+            options: &["nonce", "previous hash", "merkle root", "timestamp"],
+            correct: 1,
+        },
+    },
+    SeedQuestion {
+        prompt: "Anyone can read the ledger of a public blockchain.",
+        kind: SeedKind::Tf(true),
+    },
+    SeedQuestion {
+        prompt: "A program that runs on a blockchain is called a smart ___",
+        kind: SeedKind::Gap(&["contract", "smart contract"]),
+    },
+    SeedQuestion {
+        prompt: "Which consensus mechanism requires validators to lock up tokens?",
+        kind: SeedKind::Mc {
+            options: &[
+                "proof of work",
+                "proof of stake",
+                "proof of authority",
+                "proof of burn",
+            ],
+            correct: 1,
+        },
+    },
+    SeedQuestion {
+        prompt: "You should paste your private key into a dApp to connect your wallet.",
+        kind: SeedKind::Tf(false),
+    },
+    SeedQuestion {
+        prompt: "A token whose units are each unique rather than interchangeable is an ___",
+        kind: SeedKind::Gap(&["NFT", "non-fungible token"]),
+    },
+    SeedQuestion {
+        prompt: "Which of these can be shared publicly to receive funds?",
+        kind: SeedKind::Mc {
+            options: &[
+                "seed phrase",
+                "wallet address",
+                "private key",
+                "keystore password",
+            ],
+            correct: 1,
+        },
+    },
+    SeedQuestion {
+        prompt: "A confirmed transaction can be edited later by its sender.",
+        kind: SeedKind::Tf(false),
+    },
+    SeedQuestion {
+        prompt: "A batch of transactions committed to the chain together is called a ___",
+        kind: SeedKind::Gap(&["block"]),
+    },
+    SeedQuestion {
+        prompt: "Which is a Layer 2 scaling approach?",
+        kind: SeedKind::Mc {
+            options: &["rollups", "mining", "hashing", "airdrops"],
+            correct: 0,
+        },
+    },
+];
+
+const PROMPT: &[SeedQuestion] = &[
+    SeedQuestion {
+        prompt: "What is it called when a prompt includes worked examples?",
+        kind: SeedKind::Mc {
+            options: &["zero-shot", "few-shot", "fine-tuning", "pre-training"],
+            correct: 1,
+        },
+    },
+    SeedQuestion {
+        prompt: "Asking a model to reason step by step is called chain-of-thought prompting.",
+        kind: SeedKind::Tf(true),
+    },
+    SeedQuestion {
+        prompt: "A prompt that supplies no examples at all is called ___-shot",
+        kind: SeedKind::Gap(&["zero"]),
+    },
+    SeedQuestion {
+        prompt: "Which part of a prompt sets the model's persona and standing rules?",
+        kind: SeedKind::Mc {
+            options: &[
+                "system prompt",
+                "temperature",
+                "token limit",
+                "stop sequence",
+            ],
+            correct: 0,
+        },
+    },
+    SeedQuestion {
+        prompt: "Raising the temperature generally makes output more deterministic.",
+        kind: SeedKind::Tf(false),
+    },
+    SeedQuestion {
+        prompt: "The unit a language model measures text in is the ___",
+        kind: SeedKind::Gap(&["token"]),
+    },
+    SeedQuestion {
+        prompt: "What limits how much text a model can consider at once?",
+        kind: SeedKind::Mc {
+            options: &[
+                "context window",
+                "vocabulary",
+                "batch size",
+                "learning rate",
+            ],
+            correct: 0,
+        },
+    },
+    SeedQuestion {
+        prompt: "Specifying an output format in the prompt makes parsing the reply easier.",
+        kind: SeedKind::Tf(true),
+    },
+    SeedQuestion {
+        prompt: "When a model states something false with confidence, it is called a ___",
+        kind: SeedKind::Gap(&["hallucination"]),
+    },
+    SeedQuestion {
+        prompt: "Which setting change makes output more reproducible?",
+        kind: SeedKind::Mc {
+            options: &[
+                "higher temperature",
+                "lower temperature",
+                "a longer prompt",
+                "more examples",
+            ],
+            correct: 1,
+        },
+    },
+];
+
+const WEB2: &[SeedQuestion] = &[
+    SeedQuestion {
+        prompt: "Which HTTP method conventionally creates a new resource?",
+        kind: SeedKind::Mc {
+            options: &["GET", "POST", "HEAD", "OPTIONS"],
+            correct: 1,
+        },
+    },
+    SeedQuestion {
+        prompt: "HTTP 404 means the server refuses to authorise the request.",
+        kind: SeedKind::Tf(false),
+    },
+    SeedQuestion {
+        prompt: "The scheme that carries HTTP over an encrypted connection is ___",
+        kind: SeedKind::Gap(&["https"]),
+    },
+    SeedQuestion {
+        prompt: "Which status code family indicates a client error?",
+        kind: SeedKind::Mc {
+            options: &["2xx", "3xx", "4xx", "5xx"],
+            correct: 2,
+        },
+    },
+    SeedQuestion {
+        prompt: "Cookies are stored by the browser and sent back on later requests.",
+        kind: SeedKind::Tf(true),
+    },
+    SeedQuestion {
+        prompt: "The API style built around resources and HTTP verbs is called ___",
+        kind: SeedKind::Gap(&["REST", "RESTful"]),
+    },
+    SeedQuestion {
+        prompt: "What does DNS resolve a domain name into?",
+        kind: SeedKind::Mc {
+            options: &[
+                "an IP address",
+                "a MAC address",
+                "a port number",
+                "a certificate",
+            ],
+            correct: 0,
+        },
+    },
+    SeedQuestion {
+        prompt: "JSON is a language-independent data interchange format.",
+        kind: SeedKind::Tf(true),
+    },
+    SeedQuestion {
+        prompt: "The part of a URL after the question mark is called the query ___",
+        kind: SeedKind::Gap(&["string", "parameters"]),
+    },
+    SeedQuestion {
+        prompt: "Which browser storage is discarded when the tab is closed?",
+        kind: SeedKind::Mc {
+            options: &["sessionStorage", "localStorage", "IndexedDB", "cookies"],
+            correct: 0,
+        },
+    },
+];
+
+const CATALOGUE: &[SeedCourse] = &[
+    SeedCourse {
+        code: "RUST",
+        title: "Rust Programming",
+        questions: RUST,
+    },
+    SeedCourse {
+        code: "SOLIDITY",
+        title: "Solidity & Smart Contracts",
+        questions: SOLIDITY,
+    },
+    SeedCourse {
+        code: "WEB3",
+        title: "Web3 Fundamentals",
+        questions: WEB3,
+    },
+    SeedCourse {
+        code: "PROMPT",
+        title: "Prompt Engineering",
+        questions: PROMPT,
+    },
+    SeedCourse {
+        code: "WEB2",
+        title: "Web2 Foundations",
+        questions: WEB2,
+    },
+];
 
 fn build_question(seed: &'static SeedQuestion) -> Question {
     let kind = match &seed.kind {
@@ -132,11 +404,11 @@ mod tests {
     use std::collections::HashSet;
 
     #[test]
-    fn seeds_the_courses_in_the_catalogue() {
+    fn seeds_exactly_five_courses() {
         let courses = catalogue();
-        assert_eq!(courses.len(), 1);
+        assert_eq!(courses.len(), 5);
         let codes: Vec<String> = courses.iter().map(|c| c.code.to_string()).collect();
-        assert_eq!(codes, vec!["RUST"]);
+        assert_eq!(codes, vec!["RUST", "SOLIDITY", "WEB3", "PROMPT", "WEB2"]);
     }
 
     #[test]
@@ -155,7 +427,7 @@ mod tests {
     #[test]
     fn course_codes_are_unique() {
         let codes: HashSet<String> = catalogue().iter().map(|c| c.code.to_string()).collect();
-        assert_eq!(codes.len(), catalogue().len());
+        assert_eq!(codes.len(), 5);
     }
 
     #[test]
