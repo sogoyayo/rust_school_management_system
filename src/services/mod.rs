@@ -14,6 +14,7 @@ pub mod grading;
 pub mod marking;
 pub mod quiz;
 pub mod registration;
+pub mod reporting;
 pub mod school;
 
 use crate::domain::ids::{CourseCode, SchoolCode, TeacherId};
