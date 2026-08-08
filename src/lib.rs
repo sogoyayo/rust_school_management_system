@@ -6,6 +6,7 @@
 //! point one way only, which is why every rule in the program can be tested
 //! without a terminal attached.
 
+pub mod app;
 pub mod cli;
 pub mod domain;
 pub mod errors;
