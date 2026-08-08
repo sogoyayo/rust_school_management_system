@@ -97,7 +97,7 @@ fn courses<R: BufRead, W: Write>(
     say!(term, "\n  Questions\n")?;
     for (i, q) in course.questions.iter().enumerate() {
         say!(term, "  {:>2}. [{}] {}\n", i + 1, q.kind.label(), q.prompt)?;
-        say!(term, "      answer: {}\n", q.expected_answer())?;
+        say!(term, "      answer: {}\n", render::correct_answer(q))?;
     }
     Ok(())
 }

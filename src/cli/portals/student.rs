@@ -10,7 +10,7 @@ use crate::domain::question::{Answer, QuestionKind};
 use crate::domain::validation;
 use crate::errors::AppError;
 use crate::registry::Registry;
-use crate::services::{enrollment, quiz, reporting};
+use crate::services::{enrollment, grading, quiz, reporting};
 
 use super::{menu, open_course_choices};
 
@@ -187,6 +187,13 @@ fn sit_quiz<R: BufRead, W: Write>(
     } else if outcome.passed {
         say!(term, "  Awaiting graduation clearance from your teacher.\n")?;
     }
+
+    // Keyed off this course's own scale, so it follows the teacher's pass mark.
+    let top_letter = grading::template(reg, school, &course)?
+        .bands()
+        .first()
+        .map(|band| band.letter);
+    say!(term, "{}", render::retake_advice(&outcome, top_letter))?;
     Ok(())
 }
 
@@ -202,6 +209,7 @@ fn ask_paper<R: BufRead, W: Write>(
     let questions = quiz::paper(reg, school, student, course)?;
     let total = questions.len();
     let mut answers = Vec::with_capacity(total);
+    let mut right = 0usize;
 
     for (i, question) in questions.iter().enumerate() {
         say!(
@@ -233,9 +241,14 @@ fn ask_paper<R: BufRead, W: Write>(
             }
         };
 
-        say!(term, "  recorded.\n")?;
+        say!(term, "{}\n", render::verdict(question, &answer))?;
+        if question.is_correct(&answer) {
+            right += 1;
+        }
         answers.push(answer);
     }
+
+    say!(term, "\n  {right} of {total} correct. Marking...\n")?;
     Ok(answers)
 }
 
