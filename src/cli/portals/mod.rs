@@ -1,6 +1,7 @@
 //! The three role portals, plus the prompts they share.
 
 pub mod manager;
+pub mod student;
 pub mod teacher;
 
 use std::io::{BufRead, Write};
